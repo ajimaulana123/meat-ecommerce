@@ -60,19 +60,8 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          <Star className="h-3 w-3 fill-accent text-accent" />
-          <span className="text-xs text-muted-foreground">
-            {product.rating} ({product.reviewCount})
-          </span>
-        </div>
         <div className="flex items-center gap-2">
           <span className="font-body text-sm font-semibold">{formatPrice(product.price)}</span>
-          {product.originalPrice && (
-            <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(product.originalPrice)}
-            </span>
-          )}
         </div>
       </div>
     </motion.div>
