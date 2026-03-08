@@ -78,10 +78,7 @@ function formToProduct(form: ProductFormData): Omit<Product, 'id'> {
     description: form.description.trim(),
     price: Number(form.price) || 0,
     originalPrice: form.originalPrice ? Number(form.originalPrice) : undefined,
-    images: form.images
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean),
+    images: form.images,
     category: form.category,
     tags: form.tags
       .split(',')
