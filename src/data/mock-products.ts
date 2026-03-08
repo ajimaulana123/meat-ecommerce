@@ -1,13 +1,14 @@
 import type { Product, Category } from '@/types/product';
 
-export const mockCategories: Category[] = [
+const mockCategories: Category[] = [
   { id: '1', name: 'Pakaian', slug: 'pakaian', image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&q=80', productCount: 24 },
   { id: '2', name: 'Elektronik', slug: 'elektronik', image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600&q=80', productCount: 18 },
   { id: '3', name: 'Aksesoris', slug: 'aksesoris', image: 'https://images.unsplash.com/photo-1611923134239-b9be5816e23c?w=600&q=80', productCount: 32 },
   { id: '4', name: 'Rumah Tangga', slug: 'rumah-tangga', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80', productCount: 15 },
 ];
 
-export const mockProducts: Product[] = [
+// Mutable in-memory store (simulates a DB)
+let products: Product[] = [
   {
     id: '1',
     name: 'Premium Cotton Tee',
@@ -116,3 +117,32 @@ export const mockProducts: Product[] = [
     reviewCount: 98,
   },
 ];
+
+export function getMockProducts(): Product[] {
+  return [...products];
+}
+
+export function getMockProduct(slug: string): Product | null {
+  return products.find((p) => p.slug === slug) ?? null;
+}
+
+export function addMockProduct(product: Omit<Product, 'id'>): Product {
+  const newProduct: Product = { ...product, id: crypto.randomUUID() };
+  products = [newProduct, ...products];
+  return newProduct;
+}
+
+export function updateMockProduct(id: string, data: Partial<Product>): Product | null {
+  const idx = products.findIndex((p) => p.id === id);
+  if (idx === -1) return null;
+  products[idx] = { ...products[idx], ...data };
+  return products[idx];
+}
+
+export function deleteMockProduct(id: string): boolean {
+  const len = products.length;
+  products = products.filter((p) => p.id !== id);
+  return products.length < len;
+}
+
+export { mockCategories };
