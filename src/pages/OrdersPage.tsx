@@ -45,7 +45,7 @@ export default function OrdersPage() {
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data }) => {
-        setOrders((data as Order[]) || []);
+        setOrders((data as unknown as Order[]) || []);
         setLoading(false);
       });
   }, [user]);
