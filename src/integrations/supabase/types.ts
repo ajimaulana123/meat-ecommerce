@@ -41,6 +41,45 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          created_at: string
+          id: string
+          items: Json
+          notes: string
+          shipping_address: string
+          shipping_name: string
+          shipping_phone: string
+          status: string
+          total: number
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          items?: Json
+          notes?: string
+          shipping_address?: string
+          shipping_name?: string
+          shipping_phone?: string
+          status?: string
+          total?: number
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          items?: Json
+          notes?: string
+          shipping_address?: string
+          shipping_name?: string
+          shipping_phone?: string
+          status?: string
+          total?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string
@@ -77,6 +116,39 @@ export type Database = {
           price?: number
           slug?: string
           tags?: string[]
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          address: string
+          city: string
+          full_name: string
+          id: string
+          phone: string
+          postal_code: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string
+          city?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          postal_code?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          postal_code?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
