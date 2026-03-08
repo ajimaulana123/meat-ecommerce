@@ -41,6 +41,45 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          images: string[]
+          in_stock: boolean
+          name: string
+          price: number
+          slug: string
+          tags: string[]
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          in_stock?: boolean
+          name: string
+          price?: number
+          slug: string
+          tags?: string[]
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          in_stock?: boolean
+          name?: string
+          price?: number
+          slug?: string
+          tags?: string[]
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
