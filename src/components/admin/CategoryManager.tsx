@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, FolderOpen } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Plus, Pencil, Trash2, FolderOpen, Upload, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { productRepository } from '@/data/repository';
+import { supabase } from '@/integrations/supabase/client';
 import type { Category } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,14 +29,16 @@ import { toast } from 'sonner';
 type CategoryFormData = {
   name: string;
   slug: string;
-  image: string;
+  imageFile: File | null;
+  imagePreview: string;
   productCount: string;
 };
 
 const emptyForm: CategoryFormData = {
   name: '',
   slug: '',
-  image: '',
+  imageFile: null,
+  imagePreview: '',
   productCount: '0',
 };
 
@@ -46,6 +49,23 @@ function toSlug(name: string) {
     .replace(/(^-|-$)/g, '');
 }
 
+async function uploadCategoryImage(file: File, slug: string): Promise<string> {
+  const ext = file.name.split('.').pop() || 'jpg';
+  const path = `${slug}-${Date.now()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from('category-images')
+    .upload(path, file, { upsert: true });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage
+    .from('category-images')
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
 export default function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -53,6 +73,8 @@ export default function CategoryManager() {
   const [editing, setEditing] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [form, setForm] = useState<CategoryFormData>(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     const data = await productRepository.getCategories();
@@ -72,7 +94,8 @@ export default function CategoryManager() {
     setForm({
       name: cat.name,
       slug: cat.slug,
-      image: cat.image,
+      imageFile: null,
+      imagePreview: cat.image || '',
       productCount: String(cat.productCount),
     });
     setDialogOpen(true);
@@ -83,12 +106,34 @@ export default function CategoryManager() {
     setDeleteDialogOpen(true);
   }
 
-  function updateForm(field: keyof CategoryFormData, value: string) {
+  function updateFormField(field: 'name' | 'slug' | 'productCount', value: string) {
     setForm((prev) => ({
       ...prev,
       [field]: value,
       ...(field === 'name' && !editing ? { slug: toSlug(value) } : {}),
     }));
+  }
+
+  function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('File harus berupa gambar');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Ukuran file maksimal 5MB');
+      return;
+    }
+
+    const preview = URL.createObjectURL(file);
+    setForm((prev) => ({ ...prev, imageFile: file, imagePreview: preview }));
+  }
+
+  function clearImage() {
+    setForm((prev) => ({ ...prev, imageFile: null, imagePreview: '' }));
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
   async function handleSave() {
@@ -97,20 +142,28 @@ export default function CategoryManager() {
       return;
     }
 
+    setSaving(true);
     try {
+      const slug = form.slug || toSlug(form.name);
+      let imageUrl = editing?.image || '';
+
+      if (form.imageFile) {
+        imageUrl = await uploadCategoryImage(form.imageFile, slug);
+      }
+
       if (editing) {
         await productRepository.updateCategory(editing.id, {
           name: form.name.trim(),
-          slug: form.slug || toSlug(form.name),
-          image: form.image.trim(),
+          slug,
+          image: imageUrl,
           productCount: Number(form.productCount) || 0,
         });
         toast.success('Kategori berhasil diperbarui');
       } else {
         await productRepository.addCategory({
           name: form.name.trim(),
-          slug: form.slug || toSlug(form.name),
-          image: form.image.trim(),
+          slug,
+          image: imageUrl,
           productCount: Number(form.productCount) || 0,
         });
         toast.success('Kategori berhasil ditambahkan');
@@ -119,6 +172,8 @@ export default function CategoryManager() {
       await load();
     } catch (err: any) {
       toast.error(err.message || 'Gagal menyimpan kategori');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -229,7 +284,7 @@ export default function CategoryManager() {
               <Input
                 id="cat-name"
                 value={form.name}
-                onChange={(e) => updateForm('name', e.target.value)}
+                onChange={(e) => updateFormField('name', e.target.value)}
                 placeholder="Contoh: Pakaian"
               />
             </div>
@@ -238,25 +293,70 @@ export default function CategoryManager() {
               <Input
                 id="cat-slug"
                 value={form.slug}
-                onChange={(e) => updateForm('slug', e.target.value)}
+                onChange={(e) => updateFormField('slug', e.target.value)}
                 placeholder="auto-generated"
               />
             </div>
+
+            {/* File Upload */}
             <div className="space-y-2">
-              <Label htmlFor="cat-image">URL Gambar</Label>
-              <Input
-                id="cat-image"
-                value={form.image}
-                onChange={(e) => updateForm('image', e.target.value)}
-                placeholder="https://example.com/image.jpg"
+              <Label>Gambar Kategori</Label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
               />
+
+              {form.imagePreview ? (
+                <div className="relative w-full">
+                  <div className="overflow-hidden rounded-lg border bg-secondary">
+                    <img
+                      src={form.imagePreview}
+                      alt="Preview"
+                      className="h-40 w-full object-cover"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearImage}
+                    className="absolute right-2 top-2 rounded-full bg-background/80 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/30 py-8 text-muted-foreground hover:border-muted-foreground/50 hover:bg-muted/50 transition-colors"
+                >
+                  <Upload className="h-8 w-8" />
+                  <span className="text-sm font-medium">Klik untuk upload gambar</span>
+                  <span className="text-xs">JPG, PNG, WebP (maks. 5MB)</span>
+                </button>
+              )}
+
+              {form.imagePreview && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full"
+                >
+                  <Upload className="mr-2 h-4 w-4" />
+                  Ganti Gambar
+                </Button>
+              )}
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Batal</Button>
-            <Button onClick={handleSave}>
-              {editing ? 'Simpan' : 'Tambah'}
+            <Button onClick={handleSave} disabled={saving}>
+              {saving ? 'Menyimpan...' : editing ? 'Simpan' : 'Tambah'}
             </Button>
           </DialogFooter>
         </DialogContent>
