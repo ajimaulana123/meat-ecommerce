@@ -97,7 +97,7 @@ function productToForm(product: Product): ProductFormData {
     description: product.description,
     price: String(product.price),
     originalPrice: product.originalPrice ? String(product.originalPrice) : '',
-    images: product.images.join('\n'),
+    images: product.images,
     category: product.category,
     tags: product.tags.join(', '),
     inStock: product.inStock,
