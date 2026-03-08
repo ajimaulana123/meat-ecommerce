@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Star, ShoppingBag, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Minus, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { productRepository } from '@/data/repository';
 import { useCart } from '@/hooks/use-cart';
