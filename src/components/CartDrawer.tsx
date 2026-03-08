@@ -4,9 +4,11 @@ import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { formatPrice } from '@/lib/format';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 
 export function CartDrawer() {
   const { items, isOpen, setIsOpen, removeItem, updateQuantity, totalPrice, clearCart } = useCart();
+  const navigate = useNavigate();
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -79,7 +81,14 @@ export function CartDrawer() {
                 <span className="font-body text-sm text-muted-foreground">Total</span>
                 <span className="font-display text-xl font-semibold">{formatPrice(totalPrice)}</span>
               </div>
-              <Button className="w-full" size="lg">
+              <Button
+                className="w-full"
+                size="lg"
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate('/checkout');
+                }}
+              >
                 Checkout
               </Button>
               <button
