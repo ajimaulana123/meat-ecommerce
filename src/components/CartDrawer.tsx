@@ -81,7 +81,14 @@ export function CartDrawer() {
                 <span className="font-body text-sm text-muted-foreground">Total</span>
                 <span className="font-display text-xl font-semibold">{formatPrice(totalPrice)}</span>
               </div>
-              <Button className="w-full" size="lg">
+              <Button
+                className="w-full"
+                size="lg"
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate('/checkout');
+                }}
+              >
                 Checkout
               </Button>
               <button
