@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Package, Search, ArrowLeft } from 'lucide-react';
+import { Plus, Pencil, Trash2, Package, Search, ArrowLeft, FolderOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { productRepository } from '@/data/repository';
@@ -8,6 +8,8 @@ import type { Product, Category } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import CategoryManager from '@/components/admin/CategoryManager';
 import {
   Dialog,
   DialogContent,
