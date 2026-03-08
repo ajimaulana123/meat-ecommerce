@@ -1,28 +1,33 @@
 /**
  * Repository pattern — abstracts data source.
  * Switch between mock/API by editing src/data/config.ts
- * When connecting a real DB, implement the same interface in a new file
- * and swap the import based on config.
  */
 
 import type { Product, Category } from '@/types/product';
 import { dataConfig } from './config';
-import { mockProducts, mockCategories } from './mock-products';
+import {
+  getMockProducts,
+  getMockProduct,
+  mockCategories,
+  addMockProduct,
+  updateMockProduct,
+  deleteMockProduct,
+} from './mock-products';
 
-// Simulated delay for mock data
-const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
+const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms));
 
 // ---- Mock implementations ----
 
 async function mockGetProducts(categorySlug?: string): Promise<Product[]> {
   await delay();
-  if (categorySlug) return mockProducts.filter((p) => p.category === categorySlug);
-  return mockProducts;
+  const all = getMockProducts();
+  if (categorySlug) return all.filter((p) => p.category === categorySlug);
+  return all;
 }
 
 async function mockGetProduct(slug: string): Promise<Product | null> {
   await delay();
-  return mockProducts.find((p) => p.slug === slug) ?? null;
+  return getMockProduct(slug);
 }
 
 async function mockGetCategories(): Promise<Category[]> {
@@ -33,9 +38,24 @@ async function mockGetCategories(): Promise<Category[]> {
 async function mockSearchProducts(query: string): Promise<Product[]> {
   await delay();
   const q = query.toLowerCase();
-  return mockProducts.filter(
+  return getMockProducts().filter(
     (p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
   );
+}
+
+async function mockAddProduct(product: Omit<Product, 'id'>): Promise<Product> {
+  await delay();
+  return addMockProduct(product);
+}
+
+async function mockUpdateProduct(id: string, data: Partial<Product>): Promise<Product | null> {
+  await delay();
+  return updateMockProduct(id, data);
+}
+
+async function mockDeleteProduct(id: string): Promise<boolean> {
+  await delay();
+  return deleteMockProduct(id);
 }
 
 // ---- API implementations (placeholder) ----
@@ -64,6 +84,30 @@ async function apiSearchProducts(query: string): Promise<Product[]> {
   return res.json();
 }
 
+async function apiAddProduct(product: Omit<Product, 'id'>): Promise<Product> {
+  const res = await fetch(`${dataConfig.apiBaseUrl}/products`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(product),
+  });
+  return res.json();
+}
+
+async function apiUpdateProduct(id: string, data: Partial<Product>): Promise<Product | null> {
+  const res = await fetch(`${dataConfig.apiBaseUrl}/products/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+async function apiDeleteProduct(id: string): Promise<boolean> {
+  const res = await fetch(`${dataConfig.apiBaseUrl}/products/${id}`, { method: 'DELETE' });
+  return res.ok;
+}
+
 // ---- Exported repository ----
 
 const isMock = dataConfig.dataSource === 'mock';
@@ -73,4 +117,7 @@ export const productRepository = {
   getProduct: isMock ? mockGetProduct : apiGetProduct,
   getCategories: isMock ? mockGetCategories : apiGetCategories,
   searchProducts: isMock ? mockSearchProducts : apiSearchProducts,
+  addProduct: isMock ? mockAddProduct : apiAddProduct,
+  updateProduct: isMock ? mockUpdateProduct : apiUpdateProduct,
+  deleteProduct: isMock ? mockDeleteProduct : apiDeleteProduct,
 };
