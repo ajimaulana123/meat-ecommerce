@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Star, ShoppingBag, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Minus, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { productRepository } from '@/data/repository';
 import { useCart } from '@/hooks/use-cart';
@@ -30,9 +30,6 @@ export default function ProductDetailPage() {
     );
   }
 
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
 
   return (
     <div className="min-h-screen">
@@ -82,38 +79,10 @@ export default function ProductDetailPage() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-4 w-4 ${
-                      i < Math.floor(product.rating)
-                        ? 'fill-accent text-accent'
-                        : 'text-border'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm text-muted-foreground">
-                {product.rating} · {product.reviewCount} ulasan
-              </span>
-            </div>
-
             <div className="flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold">
                 {formatPrice(product.price)}
               </span>
-              {product.originalPrice && (
-                <>
-                  <span className="text-lg text-muted-foreground line-through">
-                    {formatPrice(product.originalPrice)}
-                  </span>
-                  <Badge className="bg-accent text-accent-foreground border-0">
-                    -{discount}%
-                  </Badge>
-                </>
-              )}
             </div>
 
             <p className="text-muted-foreground leading-relaxed">{product.description}</p>

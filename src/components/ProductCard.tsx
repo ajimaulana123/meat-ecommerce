@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Star } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import type { Product } from '@/types/product';
 import { formatPrice } from '@/lib/format';
 import { useCart } from '@/hooks/use-cart';
@@ -14,9 +14,6 @@ interface ProductCardProps {
 export function ProductCard({ product, index = 0 }: ProductCardProps) {
   const { addItem } = useCart();
 
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
 
   return (
     <motion.div
@@ -33,11 +30,6 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          {discount > 0 && (
-            <Badge className="absolute left-3 top-3 bg-accent text-accent-foreground border-0">
-              -{discount}%
-            </Badge>
-          )}
           {product.tags.includes('new') && (
             <Badge variant="secondary" className="absolute right-3 top-3">
               Baru
@@ -68,19 +60,8 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          <Star className="h-3 w-3 fill-accent text-accent" />
-          <span className="text-xs text-muted-foreground">
-            {product.rating} ({product.reviewCount})
-          </span>
-        </div>
         <div className="flex items-center gap-2">
           <span className="font-body text-sm font-semibold">{formatPrice(product.price)}</span>
-          {product.originalPrice && (
-            <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(product.originalPrice)}
-            </span>
-          )}
         </div>
       </div>
     </motion.div>
