@@ -1,6 +1,6 @@
 import type { Product, Category } from '@/types/product';
 
-export const mockCategories: Category[] = [
+const mockCategories: Category[] = [
   { id: '1', name: 'Pakaian', slug: 'pakaian', image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&q=80', productCount: 24 },
   { id: '2', name: 'Elektronik', slug: 'elektronik', image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600&q=80', productCount: 18 },
   { id: '3', name: 'Aksesoris', slug: 'aksesoris', image: 'https://images.unsplash.com/photo-1611923134239-b9be5816e23c?w=600&q=80', productCount: 32 },
