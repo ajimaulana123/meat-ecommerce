@@ -30,11 +30,6 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          {discount > 0 && (
-            <Badge className="absolute left-3 top-3 bg-accent text-accent-foreground border-0">
-              -{discount}%
-            </Badge>
-          )}
           {product.tags.includes('new') && (
             <Badge variant="secondary" className="absolute right-3 top-3">
               Baru
