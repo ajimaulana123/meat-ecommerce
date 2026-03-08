@@ -46,7 +46,7 @@ type ProductFormData = {
   description: string;
   price: string;
   originalPrice: string;
-  images: string;
+  images: string[];
   category: string;
   tags: string;
   inStock: boolean;
@@ -58,7 +58,7 @@ const emptyForm: ProductFormData = {
   description: '',
   price: '',
   originalPrice: '',
-  images: '',
+  images: [],
   category: '',
   tags: '',
   inStock: true,
