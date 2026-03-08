@@ -418,13 +418,10 @@ export default function AdminPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="images">URL Gambar (satu per baris)</Label>
-              <Textarea
-                id="images"
-                value={form.images}
-                onChange={(e) => updateForm('images', e.target.value)}
-                rows={2}
-                placeholder="https://example.com/image.jpg"
+              <Label>Gambar Produk</Label>
+              <ProductImageUploader
+                images={form.images}
+                onChange={(imgs) => setForm((prev) => ({ ...prev, images: imgs }))}
               />
             </div>
 
