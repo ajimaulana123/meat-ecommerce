@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Package, Search, ArrowLeft } from 'lucide-react';
+import { Plus, Pencil, Trash2, Package, Search, ArrowLeft, FolderOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { productRepository } from '@/data/repository';
@@ -8,6 +8,8 @@ import type { Product, Category } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import CategoryManager from '@/components/admin/CategoryManager';
 import {
   Dialog,
   DialogContent,
@@ -216,107 +218,126 @@ export default function AdminPage() {
           </Button>
         </div>
 
-        {/* Search */}
-        <div className="relative mb-6 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Cari produk..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
+        <Tabs defaultValue="products" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="products" className="gap-2">
+              <Package className="h-4 w-4" />
+              Produk
+            </TabsTrigger>
+            <TabsTrigger value="categories" className="gap-2">
+              <FolderOpen className="h-4 w-4" />
+              Kategori
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Product Table */}
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Produk</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground hidden sm:table-cell">Kategori</th>
-                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Harga</th>
-                  <th className="px-4 py-3 text-center font-medium text-muted-foreground hidden sm:table-cell">Status</th>
-                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <AnimatePresence>
-                  {filtered.map((product) => (
-                    <motion.tr
-                      key={product.id}
-                      layout
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="border-b last:border-0 hover:bg-muted/30 transition-colors"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                            <img
-                              src={product.images[0]}
-                              alt={product.name}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-medium truncate">{product.name}</p>
-                            <p className="text-xs text-muted-foreground sm:hidden">{product.category}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 hidden sm:table-cell">
-                        <Badge variant="secondary" className="capitalize text-xs">
-                          {product.category}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <span className="font-medium">{formatPrice(product.price)}</span>
-                        {product.originalPrice && (
-                          <span className="ml-1 text-xs text-muted-foreground line-through">
-                            {formatPrice(product.originalPrice)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-center hidden sm:table-cell">
-                        <Badge
-                          variant={product.inStock ? 'default' : 'destructive'}
-                          className="text-xs"
-                        >
-                          {product.inStock ? 'Tersedia' : 'Habis'}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => openEdit(product)}
-                            className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => openDelete(product)}
-                            className="rounded-md p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
-              </tbody>
-            </table>
-          </div>
-
-          {filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground">
-              <Package className="h-10 w-10" />
-              <p className="text-sm">Tidak ada produk ditemukan</p>
+          <TabsContent value="products">
+            {/* Search */}
+            <div className="relative mb-6 max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Cari produk..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10"
+              />
             </div>
-          )}
-        </div>
+
+            {/* Product Table */}
+            <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/50">
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Produk</th>
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground hidden sm:table-cell">Kategori</th>
+                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">Harga</th>
+                      <th className="px-4 py-3 text-center font-medium text-muted-foreground hidden sm:table-cell">Status</th>
+                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <AnimatePresence>
+                      {filtered.map((product) => (
+                        <motion.tr
+                          key={product.id}
+                          layout
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="border-b last:border-0 hover:bg-muted/30 transition-colors"
+                        >
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-secondary">
+                                <img
+                                  src={product.images[0]}
+                                  alt={product.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-medium truncate">{product.name}</p>
+                                <p className="text-xs text-muted-foreground sm:hidden">{product.category}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 hidden sm:table-cell">
+                            <Badge variant="secondary" className="capitalize text-xs">
+                              {product.category}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <span className="font-medium">{formatPrice(product.price)}</span>
+                            {product.originalPrice && (
+                              <span className="ml-1 text-xs text-muted-foreground line-through">
+                                {formatPrice(product.originalPrice)}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-center hidden sm:table-cell">
+                            <Badge
+                              variant={product.inStock ? 'default' : 'destructive'}
+                              className="text-xs"
+                            >
+                              {product.inStock ? 'Tersedia' : 'Habis'}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                onClick={() => openEdit(product)}
+                                className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                              <button
+                                onClick={() => openDelete(product)}
+                                className="rounded-md p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </AnimatePresence>
+                  </tbody>
+                </table>
+              </div>
+
+              {filtered.length === 0 && (
+                <div className="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground">
+                  <Package className="h-10 w-10" />
+                  <p className="text-sm">Tidak ada produk ditemukan</p>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="categories">
+            <CategoryManager />
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Add/Edit Dialog */}
