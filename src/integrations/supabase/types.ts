@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      categories: {
+        Row: {
+          created_at: string
+          id: string
+          image: string
+          name: string
+          product_count: number
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image?: string
+          name: string
+          product_count?: number
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image?: string
+          name?: string
+          product_count?: number
+          slug?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
