@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Star } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import type { Product } from '@/types/product';
 import { formatPrice } from '@/lib/format';
 import { useCart } from '@/hooks/use-cart';
