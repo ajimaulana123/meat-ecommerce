@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import CategoryManager from '@/components/admin/CategoryManager';
+import ProductImageUploader from '@/components/admin/ProductImageUploader';
 import {
   Dialog,
   DialogContent,
@@ -45,7 +46,7 @@ type ProductFormData = {
   description: string;
   price: string;
   originalPrice: string;
-  images: string;
+  images: string[];
   category: string;
   tags: string;
   inStock: boolean;
@@ -57,7 +58,7 @@ const emptyForm: ProductFormData = {
   description: '',
   price: '',
   originalPrice: '',
-  images: '',
+  images: [],
   category: '',
   tags: '',
   inStock: true,
@@ -77,10 +78,7 @@ function formToProduct(form: ProductFormData): Omit<Product, 'id'> {
     description: form.description.trim(),
     price: Number(form.price) || 0,
     originalPrice: form.originalPrice ? Number(form.originalPrice) : undefined,
-    images: form.images
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean),
+    images: form.images,
     category: form.category,
     tags: form.tags
       .split(',')
@@ -99,7 +97,7 @@ function productToForm(product: Product): ProductFormData {
     description: product.description,
     price: String(product.price),
     originalPrice: product.originalPrice ? String(product.originalPrice) : '',
-    images: product.images.join('\n'),
+    images: product.images,
     category: product.category,
     tags: product.tags.join(', '),
     inStock: product.inStock,
@@ -420,13 +418,10 @@ export default function AdminPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="images">URL Gambar (satu per baris)</Label>
-              <Textarea
-                id="images"
-                value={form.images}
-                onChange={(e) => updateForm('images', e.target.value)}
-                rows={2}
-                placeholder="https://example.com/image.jpg"
+              <Label>Gambar Produk</Label>
+              <ProductImageUploader
+                images={form.images}
+                onChange={(imgs) => setForm((prev) => ({ ...prev, images: imgs }))}
               />
             </div>
 
