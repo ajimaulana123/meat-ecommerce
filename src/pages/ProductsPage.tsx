@@ -1,11 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '@/components/ProductCard';
 import { Footer } from '@/components/Footer';
 import { productRepository } from '@/data/repository';
 import type { Product, Category } from '@/types/product';
-import { Search } from 'lucide-react';
+import { Search, ArrowUpDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+type SortOption = 'newest' | 'price-asc' | 'price-desc';
+
+const sortLabels: Record<SortOption, string> = {
+  newest: 'Terbaru',
+  'price-asc': 'Harga Terendah',
+  'price-desc': 'Harga Tertinggi',
+};
 
 export default function ProductsPage() {
   const [searchParams] = useSearchParams();
@@ -15,6 +30,7 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(categorySlug);
+  const [sort, setSort] = useState<SortOption>('newest');
 
   useEffect(() => {
     productRepository.getCategories().then(setCategories);
@@ -31,6 +47,18 @@ export default function ProductsPage() {
       productRepository.getProducts(selectedCategory).then(setProducts);
     }
   }, [selectedCategory, search]);
+
+  const sorted = useMemo(() => {
+    const arr = [...products];
+    switch (sort) {
+      case 'price-asc':
+        return arr.sort((a, b) => a.price - b.price);
+      case 'price-desc':
+        return arr.sort((a, b) => b.price - a.price);
+      default:
+        return arr; // already sorted by newest from DB
+    }
+  }, [products, sort]);
 
   return (
     <div className="min-h-screen">
@@ -51,38 +79,54 @@ export default function ProductsPage() {
               className="pl-10"
             />
           </div>
-          <div className="flex gap-2 flex-wrap">
-            <button
-              onClick={() => setSelectedCategory(undefined)}
-              className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
-                !selectedCategory ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Semua
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
-                  selectedCategory === cat.slug
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
+
+          <Select value={sort} onValueChange={(v) => setSort(v as SortOption)}>
+            <SelectTrigger className="w-[180px]">
+              <ArrowUpDown className="mr-2 h-4 w-4 text-muted-foreground" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.entries(sortLabels) as [SortOption, string][]).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:gap-6">
-          {products.map((product, i) => (
+        {/* Category filters */}
+        <div className="mt-4 flex gap-2 flex-wrap">
+          <button
+            onClick={() => setSelectedCategory(undefined)}
+            className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+              !selectedCategory ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Semua
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.slug)}
+              className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+                selectedCategory === cat.slug
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:gap-6">
+          {sorted.map((product, i) => (
             <ProductCard key={product.id} product={product} index={i} />
           ))}
         </div>
 
-        {products.length === 0 && (
+        {sorted.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
             <p className="text-sm">Tidak ada produk ditemukan</p>
           </div>
