@@ -29,6 +29,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <CartProvider>
+            <TopBanner />
             <Navbar />
             <CartDrawer />
             <Routes>
