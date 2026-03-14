@@ -3,6 +3,42 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+const marqueeItems = [
+  '🔥 Produk Terlaris',
+  '✨ Koleksi Terbaru 2026',
+  '🎉 Diskon Spesial Ramadan',
+  '👕 Fashion Pria & Wanita',
+  '📱 Elektronik Terkini',
+  '💎 Aksesoris Premium',
+  '🚚 Gratis Ongkir',
+  '⭐ Best Seller Minggu Ini',
+  '🛍️ Belanja Hemat',
+  '🌙 Promo Ramadan',
+];
+
+function Marquee() {
+  const items = [...marqueeItems, ...marqueeItems];
+
+  return (
+    <div className="overflow-hidden border-t border-border/50 bg-primary py-3">
+      <motion.div
+        className="flex w-max gap-8"
+        animate={{ x: ['0%', '-50%'] }}
+        transition={{ duration: 25, ease: 'linear', repeat: Infinity }}
+      >
+        {items.map((item, i) => (
+          <span
+            key={i}
+            className="whitespace-nowrap text-xs font-medium text-primary-foreground/80 sm:text-sm"
+          >
+            {item}
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
 export function HeroBanner() {
   return (
     <section className="relative overflow-hidden bg-secondary">
@@ -59,6 +95,8 @@ export function HeroBanner() {
           </div>
         </motion.div>
       </div>
+
+      <Marquee />
     </section>
   );
 }
