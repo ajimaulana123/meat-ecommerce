@@ -23,16 +23,16 @@ export function Navbar() {
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-8">
             <Link to="/products" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Produk
+              Shop
             </Link>
-            <Link to="/products?category=pakaian" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Pakaian
+            <Link to="/blog" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Blog
             </Link>
-            <Link to="/products?category=elektronik" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Elektronik
+            <Link to="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Tentang Kami
             </Link>
-            <Link to="/products?category=aksesoris" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Aksesoris
+            <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Hubungi Kami
             </Link>
           </div>
 
@@ -82,10 +82,10 @@ export function Navbar() {
               className="overflow-hidden border-t md:hidden"
             >
               <div className="container flex flex-col gap-4 py-4">
-                <Link to="/products" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Semua Produk</Link>
-                <Link to="/products?category=pakaian" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Pakaian</Link>
-                <Link to="/products?category=elektronik" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Elektronik</Link>
-                <Link to="/products?category=aksesoris" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Aksesoris</Link>
+                <Link to="/products" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Shop</Link>
+                <Link to="/blog" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Blog</Link>
+                <Link to="/about" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Tentang Kami</Link>
+                <Link to="/contact" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Hubungi Kami</Link>
                 {user && (
                   <>
                     <Link to="/profile" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Profil Saya</Link>
