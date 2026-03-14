@@ -23,16 +23,16 @@ export function Navbar() {
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-8">
             <Link to="/products" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Produk
+              Shop
             </Link>
-            <Link to="/products?category=pakaian" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Pakaian
+            <Link to="/blog" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Blog
             </Link>
-            <Link to="/products?category=elektronik" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Elektronik
+            <Link to="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Tentang Kami
             </Link>
-            <Link to="/products?category=aksesoris" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Aksesoris
+            <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Hubungi Kami
             </Link>
           </div>
 
